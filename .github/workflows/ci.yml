@@ -1,0 +1,101 @@
+# Checks every retained result against the takakazu commit it was moved from: the files must be
+# identical to the experiment at that commit, and the experiment's own check.sh must pass there.
+# Uses no actions, so nothing outside this repository needs pinning except the elan installer,
+# which is checked by SHA-256.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ELAN_INIT_URL: https://raw.githubusercontent.com/leanprover/elan/v4.1.2/elan-init.sh
+  ELAN_INIT_SHA256: 4bacca9502cb89736fe63d2685abc2947cfbf34dc87673504f1bb4c43eda9264
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - name: Check out
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/${REPO}" "${SHA}"
+          git checkout -q FETCH_HEAD
+
+      # One entry per provenance/<name>.json. Fails on a result without provenance, a provenance
+      # without a result, or a ci.json tool that this workflow does not install.
+      - name: List the results
+        id: list
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, pathlib, sys
+          root = pathlib.Path(".")
+          names = sorted(p.stem for p in (root / "provenance").glob("*.json"))
+          dirs = sorted(p.name for p in root.iterdir()
+                        if p.is_dir() and (p / "check.sh").is_file())
+          if names != dirs:
+              sys.exit(f"results {dirs} and provenance {names} differ")
+          known = set()
+          entries = []
+          for n in names:
+              ci = json.loads((root / n / "ci.json").read_text())
+              tools = ci.get("tools", [])
+              if set(tools) - known:
+                  sys.exit(f"{n}: tools {sorted(set(tools) - known)} are not installed by this workflow")
+              entries.append({"name": n, "timeout": int(ci.get("timeout-minutes", 15))})
+          if not entries:
+              sys.exit("no results")
+          print("matrix=" + json.dumps({"include": entries}))
+          PY
+
+  check:
+    needs: discover
+    name: check (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/${REPO}" "${SHA}"
+          git checkout -q FETCH_HEAD
+
+      - name: Install elan (verified installer, no default toolchain)
+        run: |
+          set -euo pipefail
+          init="${RUNNER_TEMP}/elan-init.sh"
+          curl -sSfL --proto '=https' --tlsv1.2 -o "$init" "$ELAN_INIT_URL"
+          echo "${ELAN_INIT_SHA256}  ${init}" | sha256sum -c -
+          sh "$init" -y --default-toolchain none
+          echo "${HOME}/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Check the result against its source commit
+        env:
+          NAME: ${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          bash scripts/check-result.sh "$NAME" "${RUNNER_TEMP}/source"

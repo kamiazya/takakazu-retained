@@ -1,0 +1,6 @@
+{
+ "repository": "kamiazya/takakazu",
+ "path": "experiments/cardinality-bounds",
+ "revision": "1e6045f0937db2a5050843bafdbea819e5f96eeb",
+ "units": ["cardinality-bounds/package"]
+}
