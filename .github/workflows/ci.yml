@@ -17,6 +17,9 @@ permissions:
 env:
   ELAN_INIT_URL: https://raw.githubusercontent.com/leanprover/elan/v4.1.2/elan-init.sh
   ELAN_INIT_SHA256: 4bacca9502cb89736fe63d2685abc2947cfbf34dc87673504f1bb4c43eda9264
+  # The versions takakazu's experiments workflow used at the source revisions.
+  NAGA_CLI_VERSION: 30.0.2
+  RUST_TOOLCHAIN: 1.97.1
 
 jobs:
   discover:
@@ -51,14 +54,16 @@ jobs:
                         if p.is_dir() and (p / "check.sh").is_file())
           if names != dirs:
               sys.exit(f"results {dirs} and provenance {names} differ")
-          known = set()
+          known = {"naga-cli", "rust-toolchain", "mathlib-cache"}
           entries = []
           for n in names:
               ci = json.loads((root / n / "ci.json").read_text())
               tools = ci.get("tools", [])
               if set(tools) - known:
                   sys.exit(f"{n}: tools {sorted(set(tools) - known)} are not installed by this workflow")
-              entries.append({"name": n, "timeout": int(ci.get("timeout-minutes", 15))})
+              entries.append({"name": n, "timeout": int(ci.get("timeout-minutes", 15)),
+                              "naga": "naga-cli" in tools, "rust": "rust-toolchain" in tools,
+                              "mathlib": "mathlib-cache" in tools})
           if not entries:
               sys.exit("no results")
           print("matrix=" + json.dumps({"include": entries}))
@@ -96,6 +101,38 @@ jobs:
           echo "${ELAN_INIT_SHA256}  ${init}" | sha256sum -c -
           sh "$init" -y --default-toolchain none
           echo "${HOME}/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
+        if: matrix.rust || matrix.naga
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$RUST_TOOLCHAIN" >> "$GITHUB_ENV"
+
+      - name: Install naga-cli ${{ env.NAGA_CLI_VERSION }}
+        if: matrix.naga
+        run: |
+          set -euo pipefail
+          cargo install naga-cli --locked --version "$NAGA_CLI_VERSION" --root "$HOME/.local/naga"
+          test "$("$HOME/.local/naga/bin/naga" --version)" = "$NAGA_CLI_VERSION"
+          echo "$HOME/.local/naga/bin" >> "$GITHUB_PATH"
+
+      # As takakazu's workflow did: the prebuilt mathlib goes into the experiment's .lake in the
+      # source tree. check-result.sh fetches the same commit into the same directory again, which
+      # keeps the untracked .lake.
+      - name: Fetch the mathlib build cache
+        if: matrix.mathlib
+        env:
+          NAME: ${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          read -r repo path rev < <(python3 -I -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p["repository"], p["path"], p["revision"])' "provenance/$NAME.json")
+          src="${RUNNER_TEMP}/source"
+          mkdir -p "$src"
+          git -C "$src" init -q
+          git -C "$src" fetch -q --depth 1 "https://github.com/$repo" "$rev"
+          git -C "$src" checkout -q FETCH_HEAD
+          (cd "$src/$path" && lake exe cache get)
 
       - name: Check the result against its source commit
         env:

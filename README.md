@@ -17,6 +17,15 @@ Each result is kept exactly as it was in takakazu at the last commit where its c
 | Result | takakazu units | Source revision |
 | --- | --- | --- |
 | [`cardinality-bounds`](cardinality-bounds/) | `cardinality-bounds/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/cardinality-bounds) |
+| [`derived-reuse`](derived-reuse/) | `derived-reuse/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/derived-reuse) |
+| [`end-to-end-request`](end-to-end-request/) | `end-to-end-request/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/end-to-end-request) |
+| [`exp-realization-choice`](exp-realization-choice/) | `exp-realization-choice/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/exp-realization-choice) |
+| [`failure-transitions`](failure-transitions/) | `failure-transitions/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/failure-transitions) |
+| [`lifecycle-compose`](lifecycle-compose/) | `lifecycle-compose/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/lifecycle-compose) |
+| [`model-frontend-models`](model-frontend-models/) | `model-frontend-models/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/model-frontend-models) |
+| [`third-target-probe`](third-target-probe/) | `third-target-probe/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/third-target-probe) |
+| [`typed-failure-request`](typed-failure-request/) | `typed-failure-request/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/typed-failure-request) |
+| [`wgsl-let-barrier`](wgsl-let-barrier/) | `wgsl-let-barrier/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/wgsl-let-barrier) |
 
 ## What CI checks
 
@@ -28,7 +37,9 @@ For every result, `scripts/check-result.sh <name>`:
 
 The evidence of a result is about that source revision. It is not re-evaluated here, and no later takakazu revision makes it current. A change to a result is a new result, not an update of this one.
 
-To check one result locally (needs `git`, `python3` and [elan](https://github.com/leanprover/elan)):
+Before that, CI installs the tools that the result's `ci.json` lists, at the versions takakazu's workflow used: Rust 1.97.1 (`rust-toolchain`), naga-cli 30.0.2 (`naga-cli`), and the prebuilt mathlib in the experiment's `.lake` (`mathlib-cache`).
+
+To check one result locally (needs `git`, `python3`, [elan](https://github.com/leanprover/elan), and the tools in its `ci.json`):
 
 ```sh
 bash scripts/check-result.sh cardinality-bounds
