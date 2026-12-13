@@ -7,7 +7,7 @@
 # SHA of the last revision at which its check passed there), then:
 #   1. fetches that commit of the repository into <work-dir> (default: a new temporary directory);
 #   2. checks that <name>/ here holds exactly the files of the experiment at that commit
-#      (`diff -r`; any difference fails);
+#      (`diff -r` against `git archive` of it; any difference fails);
 #   3. runs the experiment's own check.sh inside that tree, unchanged, so that its relative paths
 #      to the shared library (../..) and to other experiments resolve as they did there.
 # Exit code 0 means every step passed.
@@ -43,8 +43,13 @@ git -C "$work" fetch -q --depth 1 "https://github.com/$repo" "$rev"
 git -C "$work" checkout -q FETCH_HEAD
 [ "$(git -C "$work" rev-parse HEAD)" = "$rev" ] || { echo "fetched the wrong commit" >&2; exit 1; }
 
+# Compares with the files of the commit, not the work tree, so that build outputs placed in the
+# tree before this script runs (CI fetches a prebuilt mathlib into the experiment's .lake) are not
+# counted.
 echo "==> $name/ is identical to $path at $rev"
-diff -r "$here/$name" "$work/$path"
+pristine="$(mktemp -d)"
+git -C "$work" archive "$rev" "$path" | tar -x -C "$pristine"
+diff -r "$here/$name" "$pristine/$path"
 
 echo "==> $path/check.sh at $rev"
 bash "$work/$path/check.sh"
