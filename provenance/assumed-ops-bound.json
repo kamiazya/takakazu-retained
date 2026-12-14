@@ -1,0 +1,6 @@
+{
+ "repository": "kamiazya/takakazu",
+ "path": "experiments/assumed-ops-bound",
+ "revision": "d4100d6863233e17c46a83a9a8a409f09d2988c4",
+ "units": ["assumed-ops-bound/package"]
+}

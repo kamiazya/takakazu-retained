@@ -16,6 +16,7 @@ Each result is kept exactly as it was in takakazu at the last commit where its c
 
 | Result | takakazu units | Source revision |
 | --- | --- | --- |
+| [`assumed-ops-bound`](assumed-ops-bound/) | `assumed-ops-bound/package` | [`d4100d6`](https://github.com/kamiazya/takakazu/tree/d4100d6863233e17c46a83a9a8a409f09d2988c4/experiments/assumed-ops-bound) |
 | [`cardinality-bounds`](cardinality-bounds/) | `cardinality-bounds/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/cardinality-bounds) |
 | [`derived-reuse`](derived-reuse/) | `derived-reuse/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/derived-reuse) |
 | [`end-to-end-request`](end-to-end-request/) | `end-to-end-request/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/end-to-end-request) |
