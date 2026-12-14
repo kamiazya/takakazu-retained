@@ -24,10 +24,13 @@ Each result is kept exactly as it was in takakazu at the last commit where its c
 | [`failure-transitions`](failure-transitions/) | `failure-transitions/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/failure-transitions) |
 | [`lifecycle-compose`](lifecycle-compose/) | `lifecycle-compose/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/lifecycle-compose) |
 | [`model-frontend-models`](model-frontend-models/) | `model-frontend-models/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/model-frontend-models) |
+| [`stateful-lifecycle`](stateful-lifecycle/) | `stateful-lifecycle/package` | [`d4100d6`](https://github.com/kamiazya/takakazu/tree/d4100d6863233e17c46a83a9a8a409f09d2988c4/experiments/stateful-lifecycle) |
 | [`target-capabilities-models`](target-capabilities-models/) | `target-capabilities-models/package` | [`d4100d6`](https://github.com/kamiazya/takakazu/tree/d4100d6863233e17c46a83a9a8a409f09d2988c4/experiments/target-capabilities-models) |
 | [`third-target-probe`](third-target-probe/) | `third-target-probe/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/third-target-probe) |
 | [`typed-failure-request`](typed-failure-request/) | `typed-failure-request/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/typed-failure-request) |
 | [`wgsl-let-barrier`](wgsl-let-barrier/) | `wgsl-let-barrier/package` | [`1e6045f`](https://github.com/kamiazya/takakazu/tree/1e6045f0937db2a5050843bafdbea819e5f96eeb/experiments/wgsl-let-barrier) |
+
+The GPU host of `stateful-lifecycle` (its `PREREGISTRATION-gpu.md`) is not part of that directory: it is in `experiments/gpu-conformance` at the same source revision (`src/bin/lifecycle.rs`, `run-lifecycle.sh` and the record `records/lifecycle.json`, which `stateful-lifecycle`'s check reads there).
 
 ## What CI checks
 
